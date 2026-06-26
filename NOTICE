@@ -12,9 +12,9 @@ Upstream (original) work
 
 This derivative work
   Name:       Vigil for Windows
-  Source:     <填入本仓库 URL，发布后补上>
+  Source:     https://github.com/xiaosong123413-del/Vigil  (branch: windows-port)
   License:    GNU General Public License v3.0  (same as upstream)
-  Copyright:  Copyright (C) 2026 xiaosong123413   <如需改名在此修改>
+  Copyright:  Copyright (C) 2026 xiaosong123413
 
 Statement of modifications (GPL-3.0 §5a)
   This is a from-scratch reimplementation in Electron + React +
