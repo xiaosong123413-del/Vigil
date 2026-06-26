@@ -1,0 +1,29 @@
+Vigil for Windows — NOTICE
+==========================
+
+This program is a Windows port and derivative work of "Vigil" (macOS).
+
+Upstream (original) work
+  Name:       Vigil
+  Author:     Jason  (GitHub: ccmilu)
+  Source:     https://github.com/ccmilu/Vigil
+  License:    GNU General Public License v3.0
+  Copyright:  Copyright (C) ccmilu
+
+This derivative work
+  Name:       Vigil for Windows
+  Source:     <填入本仓库 URL，发布后补上>
+  License:    GNU General Public License v3.0  (same as upstream)
+  Copyright:  Copyright (C) 2026 xiaosong123413   <如需改名在此修改>
+
+Statement of modifications (GPL-3.0 §5a)
+  This is a from-scratch reimplementation in Electron + React +
+  TypeScript; no original Swift source is reused. It preserves the
+  upstream behavioral design — focus-state thresholds, prompts, timing
+  constants, and the sound / visual feedback model — and replaces all
+  macOS-specific platform code with Windows equivalents (screen capture,
+  foreground-app detection, idle detection, key storage, the menubar /
+  Dynamic Island UI). See the "与原版的差异" section in README.md for the
+  full platform mapping and the list of added features.
+
+  Port date: 2026-06.

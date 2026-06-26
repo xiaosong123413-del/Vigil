@@ -1,0 +1,11 @@
+node_modules
+out
+dist
+*.log
+.DS_Store
+.vite
+
+# python scratch / scraped assets — not part of the app
+__pycache__/
+*.pyc
+downloaded_assets/

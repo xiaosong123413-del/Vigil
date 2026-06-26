@@ -1,0 +1,31 @@
+appId: com.vigil.windows
+productName: Vigil
+copyright: GPL-3.0 · derivative of ccmilu/Vigil
+# node_modules native binaries are pre-set to the Electron ABI (better-sqlite3 prebuild
+# for electron, get-windows N-API). Disable electron-builder's own rebuild so it packages
+# them as-is — avoids ABI drift and node-gyp source builds failing on the space in the path.
+npmRebuild: false
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: resources/sounds
+    to: sounds
+  - from: resources/tray.png
+    to: tray.png
+asarUnpack:
+  - "**/*.node"
+  - "node_modules/better-sqlite3/**"
+  - "node_modules/get-windows/**"
+  - "node_modules/koffi/**"
+win:
+  target: nsis
+  icon: resources/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: Vigil
