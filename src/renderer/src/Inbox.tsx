@@ -117,7 +117,7 @@ export default function Inbox({ onBack }: { onBack: () => void }): JSX.Element {
         <span style={{ flex: 1 }} />
         <button onClick={() => window.vigil.openCapture()} style={{ background: 'rgba(47,111,223,0.14)', color: ACCENT, border: 'none', borderRadius: 999, padding: '6px 13px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>＋ 速记</button>
       </div>
-      <div style={{ fontSize: 12, color: SUB, marginBottom: 12 }}>待审 {items.length} 条 · 确认后写入 Obsidian / bujo 任务系统</div>
+      <div style={{ fontSize: 12, color: SUB, marginBottom: 12 }}>待审 {items.length} 条 · 确认后写入 Obsidian 任务笔记</div>
       {loading ? <div style={{ color: SUB, fontSize: 13, padding: 20, textAlign: 'center' }}>加载中…</div>
         : items.length === 0 ? <div style={{ color: SUB, fontSize: 13, padding: '30px 0', textAlign: 'center' }}>收集箱是空的。按 Ctrl+Shift+Q 或点胶囊 ＋ 随手记。</div>
           : items.map((it) => <Row key={it.id} item={it} projects={projects} onChanged={refresh} />)}

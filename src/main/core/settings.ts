@@ -28,14 +28,7 @@ export const DEFAULTS = {
   'general.launchAtLogin': false,
   'general.responseLanguage': '简体中文',
   'promise.aiCheck': true,
-  // Optional cross-device focus-session sync via a Cloudflare Durable Object. OFF by default:
-  // leave focus.doBase empty to keep Vigil fully local (contacts no endpoint). To enable, set
-  // focus.doBase to your own worker URL (e.g. 'https://your-worker.example.com/focus/') and
-  // focus.doToken to a shared room token that matches your other device. No endpoint or token
-  // is shipped with the project.
-  'focus.doBase': '',
-  'focus.doToken': '',
-  // inbox / quick-capture → Obsidian TaskNotes vault. Set your own vault path in Settings.
+  // inbox / quick-capture → Obsidian TaskNotes vault (optional). Set your vault path in Settings.
   'integration.vaultPath': '',
   'integration.inboxFolder': '02TaskNotes/Tasks',
   'capture.hotkey': 'CommandOrControl+Shift+Q',

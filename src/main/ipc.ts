@@ -27,58 +27,22 @@ import { randomUUID } from 'crypto'
 import { mkdirSync, writeFileSync } from 'fs'
 import type { TaskDraft, InboxItem } from '../shared/types'
 import { applySession, emptyStreak, type Streak } from './core/streak'
-import { buildFromStudy, focusToSessionRow, type FocusSession } from './core/focusMap'
-import { appendSession, deviceId, listSessions, subscribe } from './core/focusSync'
 import { applyAutostart } from './tray'
 import { getMainWindow } from './windows/mainWindow'
 import type { AIProvider, ProviderTestResult, StudySessionInput } from '../shared/types'
-
-// Short-lived cache so a single UI refresh (getHistory + getStreak back to back) only does one
-// WebSocket round-trip to the DO. Invalidated whenever a focus_added push arrives.
-let _focusCache: { at: number; sessions: FocusSession[] } | null = null
-let _focusInflight: Promise<FocusSession[]> | null = null
-const FOCUS_CACHE_MS = 2500
-async function cachedFocusList(): Promise<FocusSession[]> {
-  const now = Date.now()
-  if (_focusCache && now - _focusCache.at < FOCUS_CACHE_MS) return _focusCache.sessions
-  if (_focusInflight) return _focusInflight
-  const p: Promise<FocusSession[]> = listSessions({ limit: 500 })
-    .then((sessions) => {
-      _focusCache = { at: Date.now(), sessions }
-      return sessions
-    })
-    .finally(() => {
-      // only clear if we're still the current in-flight request (invalidate may have replaced us)
-      if (_focusInflight === p) _focusInflight = null
-    })
-  _focusInflight = p
-  return p
-}
-function invalidateFocusCache(): void {
-  _focusCache = null
-  // also drop any in-flight snapshot: it may have been captured before the event that invalidated
-  // us, so the next caller should re-fetch rather than reuse a possibly-stale pending result.
-  _focusInflight = null
-}
 
 export function registerIpc(): void {
   ipcMain.handle('start-session', (_e, promise: string, durationSec: number) =>
     startSession(promise, durationSec)
   )
   ipcMain.handle('stop-session', () => stopSession('manual'))
-  // History now reads from the DO (merged phone + pc), mapped into the renderer's SessionRow shape.
-  // History reads the LOCAL db (rich per-frame records + screenshots live here). The cloud DO is
-  // mirrored on completion for future cross-device use, but is NOT the desktop history source —
-  // sourcing from the half-built DO room showed stale test sessions and hid real local history.
+  // History + per-session detail read the LOCAL db (rich per-frame records + screenshots).
   ipcMain.handle('get-history', () => getDao().listSessions(100))
-  ipcMain.handle('get-session', async (_e, id: string) => {
-    // Prefer local: pc sessions still have the rich per-frame record timeline + screenshots in vigil.db.
+  ipcMain.handle('get-session', (_e, id: string) => {
     const dao = getDao()
     const local = dao.getSession(id)
     if (local) return { session: local, records: dao.getRecords(id) }
-    // DO-only session (e.g. from the phone, or this pc's session keyed by its DO uuid): summary only.
-    const fs = (await cachedFocusList()).find((s) => s.id === id)
-    return fs ? { session: focusToSessionRow(fs), records: [] } : null
+    return null
   })
   ipcMain.handle('get-settings', () => allSettings())
   ipcMain.handle('set-setting', (_e, key: string, value: unknown) => {
@@ -194,7 +158,7 @@ export function registerIpc(): void {
       if (studied < 60) return // ignore trivially short sessions
       const dao = getDao()
       const now = Date.now()
-      const localId = dao.recordStudy({
+      dao.recordStudy({
         promise: (s.goal || '自习').slice(0, 200),
         plannedDuration: Math.max(0, Math.floor(s.plannedSec || 0)),
         actualDuration: studied,
@@ -207,17 +171,6 @@ export function registerIpc(): void {
       const midnight = new Date()
       midnight.setHours(0, 0, 0, 0)
       dao.saveStreak(applySession(prev, midnight.getTime(), studied))
-      // immersive study time is all focus — push to the cloud DO (fire-and-forget).
-      // reuse local id so this study row maps back to its local record on the same machine.
-      const fs = buildFromStudy({
-        id: localId,
-        device: deviceId(),
-        goal: (s.goal || '自习').slice(0, 200),
-        startMs: s.startedAt || now - studied * 1000,
-        endMs: now,
-        studiedSec: studied
-      })
-      void appendSession(fs)
     } catch {
       /* ignore */
     }
@@ -275,16 +228,4 @@ export function registerIpc(): void {
   ipcMain.on('overlay-im-back', () => overlayImBack())
   ipcMain.on('overlay-suppress', () => overlaySuppress())
   ipcMain.on('overlay-interactive', (_e, on: boolean) => setOverlayInteractive(Boolean(on)))
-
-  // Live-refresh the history/streak view when any device (this pc or the phone) appends a session.
-  // The DO broadcasts focus_added to all subscribers including the one that POSTed, so this also
-  // covers "the session I just finished now shows up" without blocking the review screen.
-  subscribe(() => {
-    invalidateFocusCache()
-    try {
-      getMainWindow()?.webContents.send('focus-updated')
-    } catch {
-      /* window may be gone */
-    }
-  })
 }

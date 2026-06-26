@@ -7,8 +7,6 @@ import { getDao } from './database'
 import { listProviders, getSelectedId, loadKey } from './secrets'
 import { getSetting } from './settings'
 import { applySession, emptyStreak, type Streak } from './streak'
-import { buildFromBuckets } from './focusMap'
-import { appendSession, deviceId } from './focusSync'
 import { createCapsuleWindow, showCapsule, hideCapsule } from '../windows/capsuleWindow'
 import { getMainWindow } from '../windows/mainWindow'
 import { hideOverlayWindow } from './reminders'
@@ -166,30 +164,6 @@ export async function stopSession(reason = 'manual'): Promise<void> {
       logErr('streak', e)
     }
 
-    // push this session to the cloud DO (single source of truth across phone + pc). Fire-and-forget:
-    // a network failure must never block leaving the analyzing screen.
-    try {
-      const endMs = Date.now()
-      let samples = 0
-      try { samples = (getDao().getRecords(id) as unknown[]).length } catch { /* ignore */ }
-      const fs = buildFromBuckets({
-        id, // reuse local session id so the history row maps back to this session's local record timeline
-        device: deviceId(),
-        goal: promise,
-        startMs: endMs - elapsedSec * 1000,
-        endMs,
-        buckets,
-        elapsedSec,
-        samples,
-        endedReason: reason
-      })
-      void appendSession(fs).then((r) => {
-        if (!r.ok) logErr('focus-append', r.error ?? 'unknown')
-        else trace('focus-append-done ' + fs.id)
-      })
-    } catch (e) {
-      logErr('focus-append-build', e)
-    }
   } finally {
     // ALWAYS leave the analyzing screen — even if everything above failed
     emitPhase('completed', { sessionId: id, ratios, summary, actualDuration: elapsedSec })

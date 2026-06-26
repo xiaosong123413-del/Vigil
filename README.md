@@ -82,9 +82,10 @@ Electron 33 · electron-vite · React 18 · TypeScript · better-sqlite3 · elec
 
 **本移植新增（原版没有）**
 
-- 上下文感知收集箱：热键 / 胶囊 ⊕ 速记小窗 + 识图（GLM-4V）+ 直读 vault 任务清单，AI 判断归属项目 / 新建 / 追记，确认后写 TaskNote（Obsidian / bujo）。
+- 上下文感知收集箱：热键 / 胶囊 ⊕ 速记小窗 + 识图（视觉模型）+ 直读 Obsidian 任务清单，AI 判断归属项目 / 新建 / 追记，确认后写入 TaskNote。
 - 专注条时间进度条（胶囊静息底线 + 展开面板）。
-- 专注会话云端同步（Cloudflare Durable Object，跨设备总览，可选）。
+
+数据全部存在本机（`better-sqlite3` + `electron-store`），不联任何云。
 
 ## License
 
